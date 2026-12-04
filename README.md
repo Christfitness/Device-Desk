@@ -6,7 +6,7 @@ A sign-out desk for shared work devices such as handheld scanners, ring scanners
 
 It's a single 64-bit Windows program written in Go, with no installer, no database server and no internet connection needed.
 
-![Desk](docs/02-desk.png)
+![Device Desk](docs/banner.png)
 
 ## Features
 
@@ -37,6 +37,8 @@ It's a single 64-bit Windows program written in Go, with no installer, no databa
 - Optional network access: other PCs connect over HTTPS and sign in.
 
 ![Device tools](docs/04-device-tools.png)
+
+![History](docs/07-history.png)
 
 ## Quick start
 
