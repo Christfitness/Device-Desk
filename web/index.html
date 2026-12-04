@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Daniel S. Cahill">
+<!-- Device Desk. Copyright (c) 2026 Daniel S. Cahill <Christ.fitness23@gmail.com>. MIT License. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Device Desk</title>
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23155eef'/%3E%3Cpath d='M9 10v12M13 10v12M16 10v12M20 10v12M23 10v12' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="boot" class="boot">Loading…</div>
+
+<!-- sign-in / setup / password -->
+<section id="gate" class="gate" hidden>
+  <div class="gate-card">
+    <div class="brand big"><span class="mark" aria-hidden="true"></span><span id="gateOrg">Device Desk</span></div>
+    <form id="loginForm" hidden>
+      <h1>Sign in</h1>
+      <label>Username<input id="lu" autocomplete="username" required maxlength="32"></label>
+      <label>Password<input id="lp" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="pri wide" type="submit">Sign in</button>
+    </form>
+    <form id="setupForm" hidden>
+      <h1>Set up Device Desk</h1>
+      <p class="muted">Create the first admin account. You can add other accounts after signing in.</p>
+      <label>Organization or team name<input id="so" maxlength="60" placeholder="Device Desk"></label>
+      <label>Admin username<input id="su" autocomplete="username" required maxlength="32"></label>
+      <label>Password<input id="sp" type="password" autocomplete="new-password" required maxlength="256"></label>
+      <label>Confirm password<input id="sp2" type="password" autocomplete="new-password" required maxlength="256"></label>
+      <p class="hint">At least 12 characters, using three of: uppercase, lowercase, numbers, symbols.</p>
+      <p class="err" id="setupErr" role="alert"></p>
+      <button class="pri wide" type="submit">Create admin account</button>
+    </form>
+    <p id="setupRemote" class="muted" hidden>Device Desk hasn't been set up yet. Open it on the PC where it's installed to create the first admin account.</p>
+    <form id="pwForm" hidden>
+      <h1>Choose a new password</h1>
+      <p class="muted" id="pwWhy">Your password was set by an admin. Choose your own to continue.</p>
+      <label>Current password<input id="pc" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <label>New password<input id="pn" type="password" autocomplete="new-password" required maxlength="256"></label>
+      <label>Confirm new password<input id="pn2" type="password" autocomplete="new-password" required maxlength="256"></label>
+      <p class="hint">At least 12 characters, using three of: uppercase, lowercase, numbers, symbols.</p>
+      <p class="err" id="pwErr" role="alert"></p>
+      <div class="row"><button class="pri" type="submit">Save password</button><button type="button" id="pwCancel">Cancel</button></div>
+    </form>
+    <p class="credit">Device Desk · Built by Daniel S. Cahill</p>
+  </div>
+</section>
+
+<!-- main app -->
+<div id="app" hidden>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span id="org">Device Desk</span></div>
+    <nav class="nav" id="nav">
+      <button data-view="desk" class="on">Desk</button>
+      <button data-view="devices">Devices</button>
+      <button data-view="history">History</button>
+      <button data-view="admin" data-role="admin">Admin</button>
+    </nav>
+    <div class="who"><span id="who"></span>
+      <button class="ghost sm" id="chpw">Password</button>
+      <button class="ghost sm" id="logout">Sign out</button></div>
+  </div>
+</header>
+<div id="banner" class="banner" hidden></div>
+
+<main class="wrap">
+<!-- DESK -->
+<section id="v-desk" class="view on">
+  <div class="stats">
+    <div class="stat"><b id="sAvail">–</b><span>Available</span></div>
+    <div class="stat out"><b id="sOut">–</b><span>Checked out</span></div>
+    <div class="stat warn"><b id="sOver">–</b><span id="sOverL">Overdue</span></div>
+    <div class="stat off"><b id="sOff">–</b><span>Offline</span></div>
+  </div>
+  <div class="card scan" id="scanCard">
+    <form id="scanForm" autocomplete="off">
+      <label for="scan" class="lbl">Scan or type a device tag, serial number, or person ID</label>
+      <div class="row"><input id="scan" class="scanbox" spellcheck="false" autocapitalize="off" placeholder="Scan here…">
+      <button class="pri" type="submit">Enter</button><button type="button" id="scanClear">Clear</button></div>
+    </form>
+    <p class="hint">Check out: scan the device and the person, in either order. Check in: scan the device.</p>
+    <div id="step" class="step" hidden><span id="stepTxt"></span><button class="sm" type="button" id="stepX">Cancel</button></div>
+    <div id="msg" class="msg" hidden role="status"></div>
+  </div>
+  <div class="secthead"><h2>Checked out now</h2><span class="muted" id="outNote"></span></div>
+  <div id="outList"></div>
+</section>
+
+<!-- DEVICES -->
+<section id="v-devices" class="view">
+  <div class="tools">
+    <input id="dq" type="search" placeholder="Search tag, serial, IP or person" aria-label="Search devices">
+    <select id="dType" aria-label="Device type"></select>
+    <select id="dStat" aria-label="Status">
+      <option value="">All statuses</option><option value="avail">Available</option><option value="out">Checked out</option>
+      <option value="over">Overdue</option><option value="online">Online</option><option value="offline">Offline</option><option value="retired">Retired</option>
+    </select>
+  </div>
+  <div id="devList"></div>
+</section>
+
+<!-- HISTORY -->
+<section id="v-history" class="view">
+  <div class="tools">
+    <input id="hq" type="search" placeholder="Search device, type, person ID or name" aria-label="Search history">
+    <a class="btn" id="csv" href="/api/export.csv" data-role="operator">Export CSV</a>
+  </div>
+  <div id="histList"></div>
+</section>
+
+<!-- ADMIN -->
+<section id="v-admin" class="view">
+  <nav class="subnav" id="subnav">
+    <button data-sub="inv" class="on">Inventory</button><button data-sub="people">People</button><button data-sub="types">Device types</button>
+    <button data-sub="users">Accounts</button><button data-sub="settings">Settings</button><button data-sub="audit">Audit log</button>
+  </nav>
+  <div id="a-inv" class="sub on"></div>
+  <div id="a-people" class="sub"></div>
+  <div id="a-types" class="sub"></div>
+  <div id="a-users" class="sub"></div>
+  <div id="a-settings" class="sub"></div>
+  <div id="a-audit" class="sub"></div>
+</section>
+</main>
+<footer class="foot">Device Desk · Built by Daniel S. Cahill · <a href="mailto:Christ.fitness23@gmail.com">Christ.fitness23@gmail.com</a> · MIT License</footer>
+</div>
+
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<div id="toast" class="toast" hidden role="status"></div>
+</body>
+</html>

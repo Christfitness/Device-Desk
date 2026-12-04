@@ -1,0 +1,7 @@
+# build output
+*.exe
+dd-linux
+/dist/
+# local test data
+*.log
+/data/
